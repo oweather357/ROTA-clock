@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROTA clock</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 18px;
+  background: #f3eee2;
+  color: #655b4b;
+  font-family: sans-serif;
+}
+
+/* 時計エリア */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+}
+
+.clock {
+  font-size: clamp(58px, 17vw, 82px);
+  font-weight: 400;
+  letter-spacing: -3px;
+  color: #655b4b;
+}
+
+/* 時計の配置 */
+.clock-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.clock-adjust {
+  display: none;
+  justify-content: center;
+  gap: 20px;
+}
+
+.clock-adjust button {
+  position: relative;
+  border: none;
+  background: none;
+  width: 100px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.clock-adjust button::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin: auto;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-bottom: 18px solid #80694f;
+}
+
+.clock-adjust:last-of-type button::before {
+  border-bottom: none;
+  border-top: 18px solid #80694f;
+}
+
+.clock {
+  cursor: pointer;
+}
+
+/* 時計をタップできるようにする */
+.clock {
+  cursor: pointer;
+}
+
+.weather {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+
+  width: 55px;
+  min-width: 55px;
+  box-sizing: border-box;
+
+  color: #655b4b;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+#seasonText {
+  width: 100%;
+  text-align: center;
+}
+
+.weather-display {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.weather-display img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  background: #655b4b;
+  border-radius: 50%;
+  padding: 5px;
+  box-sizing: content-box;
+}
+
+.help-button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #655b4b;
+  color: #fffdf7;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+.help-panel {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 25px;
+  background: #fffdf7;
+  border: 2px solid #b9aa91;
+  border-radius: 6px;
+  box-shadow: 0 8px 30px #00000040;
+  z-index: 1000;
+}
+
+.help-panel h2 {
+  margin-top: 0;
+  color: #80694f;
+}
+
+.help-panel h3 {
+  color: #80694f;
+  border-bottom: 1px solid #d8cbb8;
+  padding-bottom: 6px;
+}
+
+.help-content p {
+  line-height: 1.8;
+  color: #5d5347;
+}
+
+#toggleBgmCover,
+#toggleBgmControls {
+  border: 1px solid #c8b99f;
+  border-radius: 5px;
+  background: #eee7d8;
+  color: #80694f;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 1px 2px 3px #776b5525;
+  transition: background 0.2s;
+}
+
+#toggleBgmCover:active,
+#toggleBgmControls:active {
+  background: #dcd0ba;
+}
+
+.help-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  border: none;
+  background: none;
+  color: #80694f;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+/* 紙を重ねるための土台 */
+.character-card-wrapper {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+/* 後ろに敷く傾いた紙 */
+.character-card-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #e8a933;
+  border: 1px solid #e8a933;
+  border-radius: 5px;
+  transform: rotate(3deg) translate(4px, 3px);
+  z-index: -1;
+  box-shadow: 0 4px 9px #776b5525;
+  left: -6px
+}
+/* キャラクターカード */
+
+.character-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.5;
+  overflow: hidden;
+  border: 9px solid #fffdf7;
+  border-radius: 5px;
+  background: #e8e2d5;
+  box-shadow: 0 3px 12px #776b5525;
+  cursor: pointer;
+}
+
+.character-placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a49a87;
+  font-size: 18px;
+}
+
+#characterImage {
+  position: absolute;
+  width: 400%;
+  height: 400%;
+  max-width: none;
+  object-fit: contain;
+  position:relative;z-index:1;
+  top: 75%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* キャラクターカードのインデックス */
+.character-index {
+  position: absolute;
+  top: -2px;
+  right: 18px;
+  width: 36px;
+  height: 78px;
+  background: #64c7f8;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    50% 85%,
+    0 100%
+  );
+  filter: drop-shadow(2px 3px 3px #554f3d55);
+  z-index: 10;
+    display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 25px;
+}
+
+/* カード内の四角い枠 */
+.character-card::before {
+  content: "";
+  position: absolute;
+  top: 3%;
+  left: 3%;
+  width: 94%;
+  height: 94%;
+  border: 2px solid rgba(101, 91, 75, 0.15);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 中央の二重円 */
+.character-card::after {
+  content: "";
+  position: absolute;
+  width: 93%;
+  aspect-ratio: 1 / 1;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(101, 91, 75, 0.15) 0%,
+      rgba(101, 91, 75, 0.15) 65%,
+      transparent 65%
+    );
+
+  border: 1px solid rgba(101, 91, 75, 0.15);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* テキストウィンドウ */
+
+.text-window {
+  display: none;
+  position: absolute;
+  bottom: 14px;
+  left: 5%;
+  width: 90%;
+  height: 145px;
+  box-sizing: border-box;
+  padding: 3px 18px 12px 25px;
+
+background:
+  repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #b9ad98 28px,
+    transparent 29px
+  ) 20px 0 / calc(100% - 40px) 100% no-repeat,
+  #fffef8;
+
+  border: 1px solid #dedbd0;
+  border-radius: 2px;
+
+  border-left: 21px solid #2ec6e4;
+
+  box-shadow:
+    0 3px 8px rgba(70, 55, 35, 0.15);
+
+  font-size: 14px;
+  line-height: 28px;
+  font-family: serif;
+  color: #655b4b;
+
+  text-align: left;
+  white-space: pre-line;
+  overflow-y: auto;
+
+  z-index: 2;
+
+  white-space: pre-line;
+}
+
+.text-window.show {
+  display: block;
+}
+
+.text-window::after {
+  content: "✦\A✦\A✦";
+  white-space: pre;
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #655b4b59;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* 下部コンテンツ */
+
+/* タロットのメモ */
+.tarot-wrapper {
+  position: relative;
+  width: 103%;
+  margin: 55px 0 40px -35px;
+}
+
+.tarot-back-paper {
+  position: absolute;
+  inset: 0;
+  background: #965cdc;
+  border: 1px solid #965cdc;
+  transform: rotate(-2deg) translate(-4px, 3px);
+  box-shadow: 2px 3px 8px rgba(70, 55, 35, 0.12);
+}
+
+.tarot-note {
+  position: relative;
+  width: 100%;
+  padding: 35px 18px 20px;
+  box-sizing: border-box;
+  background: #fffef8;
+  border: 1px solid #e1d9ca;
+}
+
+/* タイトルラベル */
+.tarot-label {
+  position: absolute;
+  top: -17px;
+  left: 20px;
+  padding: 7px 24px;
+  background: #2ec6e4;
+  border: 1px solid #2ec6e4;
+  color: #fff;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  transform: rotate(-2deg);
+}
+
+/* メモの中身 */
+.tarot-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #655b4b;
+}
+
+.tarot-card-name {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  font-family: 'Cormorant Garamond', serif;
+  transform: translateX(10px);
+}
+
+.tarot-number {
+  font-size: 15px;
+  margin-bottom: -5px;
+}
+
+.tarot-kanji {
+  font-family: serif;
+  font-size: 38px;
+  font-weight: normal;
+  margin-top: 0;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+.tarot-description {
+  flex: 1.5;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-left: -10px;
+}
+
+.tarot-description p {
+  position: relative;
+  border-top: none;
+  margin-top: 12px;
+  padding-top: 14px;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.tarot-position {
+  text-align: center;
+}
+
+.tarot-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  color: #655b4b59;
+}
+
+.tarot-divider::before,
+.tarot-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #655b4b59;
+}
+
+.tarot-divider span {
+  font-size: 13px;
+}
+
+.tarot-description p {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* タロットのミニキャラスタンプ */
+.tarot-stamp {
+  position: absolute;
+  width: 100px;
+  height: auto;
+  right: -45px;
+  bottom: -20px;
+  transform: rotate(5deg);
+  filter: drop-shadow(2px 3px 3px rgba(50, 40, 25, 0.2));
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 今日のフィールド：書類の土台 */
+.field-wrapper {
+  position: relative;
+  width: calc(100% - 10px);
+  margin: 55px auto 0;
+}
+
+/* 重なった書類 */
+.field-paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+/* 背面の書類 */
+.field-paper-back1 {
+  position: absolute;
+  top: 14px;
+  left: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 20px);
+  background: #2ec6e4;
+  border-radius: 28px;
+  z-index: 0;
+}
+
+/* メインの書類 */
+.field-report {
+  position: relative;
+  z-index: 2;
+ width: calc(100% - 8px);
+ margin: 0 auto;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #d5dada;
+  border-radius: 16px;
+  box-shadow: 2px 5px 12px rgba(40, 65, 60, 0.16);
+}
+
+/* 今日のフィールド 見出し */
+.field-heading {
+  margin: 25px 20px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #cfd8d5;
+  text-align: left;
+}
+
+.field-heading h2 {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0;
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #36332d;
+}
+
+.field-heading h2::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4px;
+  bottom: 3px;
+  width: calc(100% + 8px);
+  height: 13px;
+  background: #549edbc0;
+  transform: rotate(-1deg);
+}
+
+/* 背面の付箋 */
+.field-sticky {
+  position: absolute;
+  width: 45px;
+  height: 145px;
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* ピンク寄りの赤 */
+.field-sticky-pink {
+  top: -30px;
+  right: 20px;
+  background: #e99b9f;
+  transform: rotate(7deg);
+}
+
+/* 黄色寄りのオレンジ */
+.field-sticky-orange {
+  top: -20px;
+  right: 70px;
+  background: #f2bd72;
+  transform: rotate(-5deg);
+}
+
+/* フィールド情報エリア */
+.field-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 25px 20px;
+}
+
+/* 左側の文字 */
+.field-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* フィールドID */
+.field-id {
+  font-size: 14px;
+  color: #655b4b89;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+}
+
+/* フィールド名 */
+.field-name {
+  font-size: 21px;
+  font-weight: bold;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+.field-name small {
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 2px;
+}
+
+/* 写真の白い枠 */
+.field-photo {
+  width: 115px;
+  height: 115px;
+  flex-shrink: 0;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #e1e5e3;
+  box-shadow: 2px 4px 9px rgba(40, 65, 60, 0.2);
+  transform: rotate(3deg);
+}
+
+/* 写真 */
+.field-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* マスキングテープ */
+.field-washi {
+  position: absolute;
+  width: 55px;
+  height: 17px;
+  background: #54c9db7a;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-7deg);
+  z-index: 2;
+}
+
+/* おすすめ拾得物 */
+.field-recommend {
+  margin: 35px 20px 25px;
+  padding-top: 20px;
+  border-top: 1px solid #cfd8d5;
+}
+
+/* 小見出しラベル */
+.field-recommend-title {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 0;
+  background: transparent;
+  color: #36332d;
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.field-recommend-title::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 3px;
+  bottom: 2px;
+  width: calc(100% + 7px);
+  height: 7px;
+  background: #549edbc0;
+  transform: rotate(-1deg);
+}
+
+/* メッセージ部分 */
+.field-recommend-message {
+  text-align: center;
+}
+
+.field-recommend-message p {
+  margin: 10px 0;
+  font-size: 16px;
+}
+
+/* 拾得物アイコンと名前 */
+.field-recommend-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.field-recommend-item img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.field-recommend-item span {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+/* 補足メッセージ */
+.field-recommend-message .field-recommend-sub {
+  position: relative;
+  display: inline-block;
+  margin-top: 18px;
+  padding-bottom: 8px;
+  font-size: 14px;
+}
+
+.field-recommend-message .field-recommend-sub::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: 0;
+  width: calc(100% + 12px);
+  border-bottom: 2px dashed #655b4b89;
+}
+
+/* フィールドバッジ */
+.field-badge {
+  position: absolute;
+  right: -18px;
+  bottom: -75px;
+  z-index: 5;
+  width: 140px;
+  transform: rotate(5deg);
+}
+
+.field-badge img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(2px 3px 4px rgba(40, 50, 45, 0.2));
+}
+
+/* BGMプレイヤー */
+.bgm-player {
+  position: relative;
+  height: 230px;
+  margin-top: 30px;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* CDジャケット */
+#bgmCover {
+  position: fixed;
+  width: 290px;
+  height: auto;
+  left: -85px;
+  bottom: -65px;
+  object-fit: contain;
+  cursor: pointer;
+  z-index: 5;
+  filter: drop-shadow(3px 5px 6px rgba(50, 40, 25, 0.3));
+}
+
+/* 操作部分 */
+.bgm-controls {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  width: 52%;
+  z-index: 6;
+}
+
+/* シークバー */
+#bgmSeek {
+  width: 100%;
+  cursor: default;
+  pointer-events: none;
+  accent-color: #9b8b70;
+}
+
+/* Chrome・Safari */
+#bgmSeek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  opacity: 0;
+}
+
+/* Firefox */
+#bgmSeek::-moz-range-thumb {
+  opacity: 0;
+}
+
+/* ボタン */
+.bgm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.bgm-buttons button {
+  border: none;
+  background: none;
+  color: #655b4b;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.bg_pattern {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #f7f3e9;
+  z-index: -1;
+}
+
+.Paper_v2 {
+  background-image:
+    repeating-linear-gradient(to bottom,
+      transparent 25px,
+      rgba(0, 0, 0, 0.04) 26px,
+      rgba(0, 0, 0, 0.04) 26px,
+      transparent 27px,
+      transparent 51px,
+      rgba(0, 0, 0, 0.04) 52px,
+      rgba(0, 0, 0, 0.04) 52px,
+      transparent 53px,
+      transparent 77px,
+      rgba(0, 0, 0, 0.04) 78px,
+      rgba(0, 0, 0, 0.04) 78px,
+      transparent 79px,
+      transparent 103px,
+      rgba(0, 0, 0, 0.04) 104px,
+      rgba(0, 0, 0, 0.04) 104px,
+      transparent 105px,
+      transparent 129px,
+      rgba(0, 0, 0, 0.04) 130px,
+      rgba(0, 0, 0, 0.04) 130px
+    ),
+    repeating-linear-gradient(to right,
+      transparent 25px,
+      rgba(0, 0, 0, 0.04) 26px,
+      rgba(0, 0, 0, 0.04) 26px,
+      transparent 27px,
+      transparent 51px,
+      rgba(0, 0, 0, 0.04) 52px,
+      rgba(0, 0, 0, 0.04) 52px,
+      transparent 53px,
+      transparent 77px,
+      rgba(0, 0, 0, 0.04) 78px,
+      rgba(0, 0, 0, 0.04) 78px,
+      transparent 79px,
+      transparent 103px,
+      rgba(0, 0, 0, 0.04) 104px,
+      rgba(0, 0, 0, 0.04) 104px,
+      transparent 105px,
+      transparent 129px,
+      rgba(0, 0, 0, 0.04) 130px,
+      rgba(0, 0, 0, 0.04) 130px
+    );
+}
+
+</style>
+</head>
+
+<body>
+  	
+<div class="bg_pattern Paper_v2"></div>
+
+<!-- 時計・季節・天気 -->
+
+<div class="status">
+  <button id="helpButton" class="help-button">?</button>
+
+  <div class="clock-wrapper">
+
+  <div class="clock-adjust">
+    <button id="hourUp">▲</button>
+    <button id="minuteUp">▲</button>
+  </div>
+
+  <div class="clock" id="clock">00:00</div>
+
+  <div class="clock-adjust">
+    <button id="hourDown">▼</button>
+    <button id="minuteDown">▼</button>
+  </div>
+
+</div>
+
+  <div class="weather">
+    <div id="seasonText">春</div>
+
+    <div class="weather-display">
+      <img id="weatherIcon"
+           src="materials/ui/sunny.png"
+           alt="晴れ">
+    </div>
+  </div>
+</div>
+
+<div id="helpPanel" class="help-panel">
+  <button id="closeHelp" class="help-close">×</button>
+
+  <h2>ヘルプ</h2>
+
+  <div class="help-content">
+    <p>・時計をタップすると時間の調節パネルが出てきます。もう一度タップすると消えます。</p>
+
+    <p>・立ち絵をタップすると2種類のボイスが再生されます。</p>
+    
+    <p>・蓄音機をタップすると音声ファイルを読み込んで好きなBGMを流すことができます。</p>
+
+    <p>・占いコンテンツは毎日午前1時に更新されます。</p>
+
+    <h3>表示設定</h3>
+
+    <p>
+      蓄音機
+      <button id="toggleBgmCover">表示中</button>
+    </p>
+
+    <p>
+      再生バー
+      <button id="toggleBgmControls">表示中</button>
+    </p>
+
+  </div>
+</div>
+
+<!-- キャラクター -->
+
+<div class="character-card-wrapper">
+  <div class="character-index">✦</div>
+  <div class="character-card" id="character">
+
+  <img id="characterImage" src="" alt="キャラクター立ち絵">
+
+  <div class="text-window" id="textWindow"></div>
+</div>
+  </div>
+</div>
+
+<audio id="voicePlayer"></audio>
+
+</div>
+
+<!-- タロット -->
+<div class="tarot-wrapper">
+  <div class="tarot-back-paper"></div>
+
+  <section class="tarot-note">
+    <div class="tarot-label">運命の占い</div>
+
+    <div class="tarot-content">
+      <div class="tarot-card-name">
+        <span class="tarot-number" id="tarotRoman">XVII</span>
+        <span class="tarot-kanji" id="tarotName">星</span>
+      </div>
+
+     <div class="tarot-description">
+<div class="tarot-position" id="tarotPosition">位置：正位置</div>
+  <div class="tarot-divider"><span>✦</span></div>
+  <p id="tarotMeaning">希望・導き・再生</p>
+</div>
+    </div>
+    <img id="tarotStamp" class="tarot-stamp" src="" alt="">
+  </section>
+</div>
+
+<!-- 今日のフィールド -->
+<div class="field-wrapper">
+
+  <!-- 背面の付箋 -->
+  <div class="field-sticky field-sticky-pink"></div>
+  <div class="field-sticky field-sticky-orange"></div>
+
+  <!-- 背面の書類 -->
+  <div class="field-paper field-paper-back1"></div>
+
+  <!-- メインの書類 -->
+  <section class="field-report">
+
+    <div class="field-heading">
+      <h2>今日のフィールド</h2>
+    </div>
+
+<!-- フィールド情報 -->
+<div class="field-main">
+
+  <!-- 左側：フィールド名 -->
+ <div class="field-info">
+  <div class="field-id" id="fieldId"></div>
+<div class="field-name">
+  <span id="fieldName"></span>
+  <small id="fieldDetail"></small>
+</div>
+</div>
+
+  <!-- 右側：フィールド写真 -->
+ <div class="field-photo">
+  <div class="field-washi"></div>
+ <img id="fieldPhoto" src="" alt="">
+</div>
+
+</div>
+
+    <!-- おすすめ拾得物 -->
+    <div class="field-recommend">
+
+      <h3 class="field-recommend-title">おすすめ拾得物</h3>
+
+      <div class="field-recommend-message">
+        <p>今日は</p>
+
+        <div class="field-recommend-item">
+         <img id="fieldItemIcon" src="" alt="">
+         <span id="fieldItemName"></span>
+        </div>
+
+        <p>を見よう</p>
+        <p class="field-recommend-sub">新しい発見があるかも</p>
+      </div>
+
+    </div>
+
+    <!-- フィールドバッジ -->
+    <div class="field-badge">
+   <img id="fieldBadge" src="" alt="フィールドバッジ">
+    </div>
+    
+ </section>
+
+</div>
+
+<!-- BGM -->
+
+<div class="bgm-player">
+
+  <img
+    src="materials/ui/bgm.png"
+    id="bgmCover"
+    alt="BGM音源選択"
+  >
+
+<input
+  type="file"
+  id="bgmFileInput"
+  accept="audio/*"
+  hidden
+>
+
+  <div class="bgm-controls">
+
+    <input
+      type="range"
+      id="bgmSeek"
+      min="0"
+      max="100"
+      value="0"
+    >
+
+    <div class="bgm-buttons">
+      <button id="bgmToggle">▶</button>
+      <button id="bgmNext">▶|</button>
+    </div>
+
+  </div>
+
+</div>
+
+<audio id="bgmPlayer"></audio>
+
+<script>
+
+// 時計の調節ボタン表示切り替え
+const clock = document.getElementById("clock");
+const clockAdjusts = document.querySelectorAll(".clock-adjust");
+
+clock.addEventListener("click", () => {
+  const isHidden = clockAdjusts[0].style.display === "none" ||
+                   getComputedStyle(clockAdjusts[0]).display === "none";
+
+  clockAdjusts.forEach(adjust => {
+    adjust.style.display = isHidden ? "flex" : "none";
+  });
+});
+
+// ゲーム内時計の基準データ
+const GAME_TIME_SPEED = 48;
+
+const savedGameClock = JSON.parse(
+  localStorage.getItem("gameClock")
+);
+
+let gameBaseMinutes = savedGameClock
+  ? savedGameClock.minutes
+  : 0;
+
+let realBaseTime = savedGameClock
+  ? savedGameClock.realTime
+  : Date.now();
+
+// ゲーム内時刻を計算
+function getGameMinutes() {
+  const elapsed = (Date.now() - realBaseTime) / 60000;
+  return (gameBaseMinutes + elapsed * GAME_TIME_SPEED) % 1440;
+}
+
+// 時計の表示を更新
+function updateGameClock() {
+  const totalMinutes = Math.floor(getGameMinutes());
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  clock.textContent =
+    String(hours).padStart(2, "0") + ":" +
+    String(minutes).padStart(2, "0");
+}
+
+// ゲーム内時計の基準データを保存
+function saveGameClock() {
+  localStorage.setItem("gameClock", JSON.stringify({
+    minutes: getGameMinutes(),
+    realTime: Date.now()
+  }));
+
+  gameBaseMinutes = getGameMinutes();
+  realBaseTime = Date.now();
+}
+
+// 1分ごとに自動保存
+setInterval(saveGameClock, 60000);
+
+// ページを閉じる直前にも保存
+window.addEventListener("beforeunload", saveGameClock);
+
+// 画面を定期的に更新
+updateGameClock();
+setInterval(updateGameClock, 250);
+
+// ゲーム内時刻を調節
+function adjustGameTime(amount) {
+  gameBaseMinutes =
+    (getGameMinutes() + amount + 1440) % 1440;
+
+  realBaseTime = Date.now();
+
+  saveGameClock();
+  updateGameClock();
+}
+
+// 時間を1時間進める
+document.getElementById("hourUp").addEventListener("click", () => {
+  adjustGameTime(60);
+});
+
+// 時間を1時間戻す
+document.getElementById("hourDown").addEventListener("click", () => {
+  adjustGameTime(-60);
+});
+
+// 10分進める
+document.getElementById("minuteUp").addEventListener("click", () => {
+  adjustGameTime(10);
+});
+
+// 10分戻す
+document.getElementById("minuteDown").addEventListener("click", () => {
+  adjustGameTime(-10);
+});
+
+// キャラクター一覧
+ const characters = [
+  { id: "01", name: "詩" },
+  { id: "03", name: "ヒカリ" },
+  { id: "04", name: "コク" },
+  { id: "05", name: "モリー" },
+  { id: "06", name: "ガゼット" },
+  { id: "07", name: "トト" },
+  { id: "08", name: "ココ" },
+  { id: "09", name: "フレイ" },
+  { id: "10", name: "リー" },
+  { id: "11", name: "ミャオ" },
+  { id: "12", name: "モモ" },
+  { id: "13", name: "ムンシャ" },
+  { id: "14", name: "小伏" },
+  { id: "15", name: "フェイ" },
+  { id: "16", name: "ダン" },
+  { id: "19", name: "リコ" },
+  { id: "20", name: "ナイシー" },
+  { id: "21", name: "レラ" },
+  { id: "24", name: "アレタ" },
+  { id: "25", name: "ロロメ" },
+  { id: "26", name: "リン" },
+  { id: "27", name: "レイシー" },
+  { id: "28", name: "レクシー" },
+  { id: "29", name: "ダヴ" },
+  { id: "32", name: "ミカン" },
+  { id: "35", name: "ナオキ" },
+  { id: "36", name: "レモン" },
+  { id: "38", name: "ウナ" },
+  { id: "39", name: "四喜" }
+];
+
+// ランダムに1人選ぶ
+const randomIndex = Math.floor(Math.random() * characters.length);
+const selectedCharacter = characters[randomIndex];
+const selectedCharacterId = selectedCharacter.id;
+
+// 立ち絵を表示
+const characterImage = document.getElementById("characterImage");
+
+characterImage.src =
+  "materials/characters/UI_character_" +
+  selectedCharacterId +
+  "_quanshen_01.png";
+
+// テキストウィンドウ
+const character = document.getElementById("character");
+const textWindow = document.getElementById("textWindow");;
+
+// 現在の時間帯を判定
+function getCurrentTimeCategory() {
+  const hour = new Date().getHours();
+
+  if (hour >= 6 && hour < 8) return "morning";
+  if (hour >= 8 && hour < 18) return "daytime";
+  if (hour >= 18 && hour < 20) return "evening";
+  return "night";
+}
+
+// 半日ごとの天気を決定
+function getCurrentWeatherCategory() {
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const date = now.getDate();
+  const halfDay = now.getHours() < 13 ? "morning" : "afternoon";
+
+  const weatherKey =
+    year + "-" + month + "-" + date + "-" + halfDay;
+
+  let savedWeather = localStorage.getItem(weatherKey);
+
+  if (!savedWeather) {
+    savedWeather = Math.random() < 0.5 ? "sunny" : "rainy";
+    localStorage.setItem(weatherKey, savedWeather);
+  }
+
+  return savedWeather;
+}
+
+const currentWeather = getCurrentWeatherCategory();
+const weatherIcon = document.getElementById("weatherIcon");
+
+if (currentWeather === "sunny") {
+  weatherIcon.src = "materials/ui/sunny.png";
+  weatherIcon.alt = "晴れ";
+} else {
+  weatherIcon.src = "materials/ui/rainy.png";
+  weatherIcon.alt = "雨";
+}
+
+// 曜日に応じて季節を決定
+const today = new Date().getDay();
+
+let currentSeason;
+
+if (today === 1 || today === 2) {
+  currentSeason = "春";
+} else if (today === 3 || today === 4) {
+  currentSeason = "夏";
+} else if (today === 5) {
+  currentSeason = "秋";
+} else {
+  currentSeason = "冬";
+}
+
+// 季節表示を更新
+const seasonText = document.getElementById("seasonText");
+seasonText.textContent = currentSeason;
+
+// ヘルプ画面の開閉
+const helpButton = document.getElementById("helpButton");
+const helpPanel = document.getElementById("helpPanel");
+const closeHelp = document.getElementById("closeHelp");
+
+helpButton.addEventListener("click", () => {
+  helpPanel.style.display = "block";
+});
+
+closeHelp.addEventListener("click", () => {
+  helpPanel.style.display = "none";
+});
+
+// 蓄音機の表示切り替え
+const toggleBgmCover = document.getElementById("toggleBgmCover");
+
+toggleBgmCover.addEventListener("click", () => {
+  if (bgmCover.style.display === "none") {
+    bgmCover.style.display = "";
+    toggleBgmCover.textContent = "表示中";
+  } else {
+    bgmCover.style.display = "none";
+    toggleBgmCover.textContent = "非表示";
+  }
+});
+
+// 再生バーの表示切り替え
+const toggleBgmControls = document.getElementById("toggleBgmControls");
+const bgmControls = document.querySelector(".bgm-controls");
+
+toggleBgmControls.addEventListener("click", () => {
+  if (bgmControls.style.display === "none") {
+    bgmControls.style.display = "";
+    toggleBgmControls.textContent = "表示中";
+  } else {
+    bgmControls.style.display = "none";
+    toggleBgmControls.textContent = "非表示";
+  }
+});
+
+// タロット
+const tarotData = [
+  {
+    number: 0, roman: "0", name: "愚者",
+    upright: "新しい可能性。\n自由な発想で一歩踏み出すとき。",
+    reversed: "無計画や軽率な行動に注意。\n慎重さが必要。"
+  },
+  {
+    number: 1, roman: "I", name: "魔術師",
+    upright: "才能の開花。\n自分の力で物事を始められる。",
+    reversed: "自信不足や準備不足。\n能力を活かしきれていない。"
+  },
+  {
+    number: 2, roman: "II", name: "女教皇",
+    upright: "直感と冷静な判断。\n静かに答えを見極めるとき。",
+    reversed: "感情的な判断や疑心暗鬼。\n考えすぎに注意。"
+  },
+  {
+    number: 3, roman: "III", name: "女帝",
+    upright: "豊かさと愛情。\n満たされた時間が訪れる。",
+    reversed: "甘えや依存。\n自分を甘やかしすぎないこと。"
+  },
+  {
+    number: 4, roman: "IV", name: "皇帝",
+    upright: "安定と責任。\n自信を持って主導権を握るとき。",
+    reversed: "頑固さや支配欲。\n柔軟な考え方が必要。"
+  },
+  {
+    number: 5, roman: "V", name: "教皇",
+    upright: "信頼と助言。\n周囲の知恵が助けになる。",
+    reversed: "固定観念からの解放。\n自分の考えを大切に。"
+  },
+  {
+    number: 6, roman: "VI", name: "恋人",
+    upright: "愛情と調和。\n心に従った選択が幸運を呼ぶ。",
+    reversed: "迷いやすれ違い。\n選択を急がないこと。"
+  },
+  {
+    number: 7, roman: "VII", name: "戦車",
+    upright: "前進と勝利。\n強い意志で目標を達成できる。",
+    reversed: "焦りや暴走。\n勢いだけで進まないこと。"
+  },
+  {
+    number: 8, roman: "VIII", name: "力",
+    upright: "忍耐と精神力。\n優しさと自信が道を開く。",
+    reversed: "自信喪失や感情の乱れ。\n自分を追い込みすぎないこと。"
+  },
+  {
+    number: 9, roman: "IX", name: "隠者",
+    upright: "内省と探求。\n一人の時間に大切な答えが見つかる。",
+    reversed: "孤立や閉じこもり。\n周囲との関わりを大切に。"
+  },
+  {
+    number: 10, roman: "X", name: "運命の輪",
+    upright: "転機と好機。\n流れに乗ることでチャンスが訪れる。",
+    reversed: "停滞やタイミングのずれ。\n無理に動かないこと。"
+  },
+  {
+    number: 11, roman: "XI", name: "正義",
+    upright: "公平と決断。\n冷静な判断が良い結果につながる。",
+    reversed: "不公平や判断ミス。\n偏った見方に注意。"
+  },
+  {
+    number: 12, roman: "XII", name: "吊るされた男",
+    upright: "忍耐と新しい視点。\n今は待つことにも意味がある。",
+    reversed: "報われない努力や停滞。\n考え方を変えるとき。"
+  },
+  {
+    number: 13, roman: "XIII", name: "死神",
+    upright: "終わりと再生。\n古いものを手放し新しく始める。",
+    reversed: "未練や変化への恐れ。\n過去にとらわれている。"
+  },
+  {
+    number: 14, roman: "XIV", name: "節制",
+    upright: "調和とバランス。\n穏やかな流れが続く。",
+    reversed: "不均衡や浪費。\n生活や気持ちを整えるとき。"
+  },
+  {
+    number: 15, roman: "XV", name: "悪魔",
+    upright: "執着と誘惑。\n欲望に振り回されないよう注意。",
+    reversed: "解放と克服。\n悪い習慣や依存から抜け出せる。"
+  },
+  {
+    number: 16, roman: "XVI", name: "塔",
+    upright: "突然の変化と崩壊。\n古い価値観が覆される。",
+    reversed: "変化への抵抗。\n問題を先送りにしないこと。"
+  },
+  {
+    number: 17, roman: "XVII", name: "星",
+    upright: "希望と理想。\n未来に明るい兆しが見えてくる。",
+    reversed: "失望や自信喪失。\n希望を見失わないこと。"
+  },
+  {
+    number: 18, roman: "XVIII", name: "月",
+    upright: "不安と曖昧さ。\n見えないものに惑わされないこと。",
+    reversed: "不安の解消と真実。\n少しずつ状況が明らかになる。"
+  },
+  {
+    number: 19, roman: "XIX", name: "太陽",
+    upright: "成功と幸福。\n明るく前向きな結果が期待できる。",
+    reversed: "自信不足や空回り。\n焦らず楽しむ気持ちを大切に。"
+  },
+  {
+    number: 20, roman: "XX", name: "審判",
+    upright: "再生と目覚め。\n過去の努力が報われるとき。",
+    reversed: "後悔や決断の遅れ。\n過去に区切りをつけること。"
+  },
+  {
+    number: 21, roman: "XXI", name: "世界",
+    upright: "完成と達成。\n努力が実を結び、満足できる結果へ。",
+    reversed: "未完成や停滞。\nあと一歩の努力が必要。"
+  }
+];
+
+// 日本時間で今日の日付を取得（午前1時を日付の境界にする）
+const now = new Date();
+const jstDate = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+jstDate.setUTCHours(jstDate.getUTCHours() - 1);
+
+const tarotDateKey = jstDate.toISOString().slice(0, 10);
+
+// 保存済みの結果を取得
+let savedTarot = localStorage.getItem("dailyTarot");
+
+// 日付が変わっていたら新しく抽選
+if (savedTarot) {
+  savedTarot = JSON.parse(savedTarot);
+}
+
+if (!savedTarot || savedTarot.date !== tarotDateKey) {
+  const tarotRandomIndex = Math.floor(Math.random() * tarotData.length);
+  const selected = tarotData[tarotRandomIndex];
+
+  const isUpright = Math.random() < 0.5;
+
+  savedTarot = {
+    date: tarotDateKey,
+    number: selected.number,
+    position: isUpright ? "正位置" : "逆位置"
+  };
+
+  localStorage.setItem("dailyTarot", JSON.stringify(savedTarot));
+}
+
+// 保存されたカードを復元
+const selectedTarot = tarotData.find(
+  card => card.number === savedTarot.number
+);
+
+const tarotPosition = savedTarot.position;
+const tarotMeaning = tarotPosition === "正位置"
+  ? selectedTarot.upright
+  : selectedTarot.reversed;
+
+  // タロットの内容を画面に反映
+document.getElementById("tarotRoman").textContent = selectedTarot.roman;
+const tarotNameElement = document.getElementById("tarotName");
+
+tarotNameElement.textContent = selectedTarot.name;
+
+if (selectedTarot.name === "運命の輪" || selectedTarot.name === "吊るされた男") {
+  tarotNameElement.style.fontSize = "18px";
+} else {
+  tarotNameElement.style.fontSize = "";
+}
+document.getElementById("tarotPosition").textContent = tarotPosition;
+document.getElementById("tarotMeaning").textContent = tarotMeaning;
+
+// タロットのミニキャラをランダム表示
+const tarotStamps = [
+  "materials/ui/tarot/tarot01.png",
+  "materials/ui/tarot/tarot02.png",
+  "materials/ui/tarot/tarot03.png",
+  "materials/ui/tarot/tarot04.png"
+];
+
+const randomStamp = Math.floor(Math.random() * tarotStamps.length);
+document.getElementById("tarotStamp").src = tarotStamps[randomStamp];
+
+// ボイス再生とテキスト表示
+const voicePlayer = document.getElementById("voicePlayer");
+
+let playTimeVoice = true;
+let bgmStarted = false;
+
+// 放置ボイス用タイマー
+let idleTimer = null;
+let isIdleVoicePlaying = false;
+
+// 最後の操作から60秒後に放置ボイスを再生
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+
+  idleTimer = setTimeout(() => {
+    playIdleVoice();
+  }, 60000);
+}
+
+  // 放置ボイスを再生
+function playIdleVoice() {
+  if (!voicePlayer.paused) return;
+
+  isIdleVoicePlaying = true;
+
+  voicePlayer.src =
+    "materials/voices/" +
+    selectedCharacter.name +
+    "/idle (1)/idle (1).wav";
+
+  voicePlayer.play()
+    .catch(error => {
+      console.log("放置ボイスを再生できませんでした", error);
+    });
+}
+
+character.addEventListener("click", async () => {
+  let category;
+
+if (!bgmStarted) {
+  bgmPlayer.play();
+  bgmToggle.textContent = "Ⅱ";
+  bgmStarted = true;
+}
+  if (playTimeVoice) {
+    category = getCurrentTimeCategory();
+  } else {
+    category = getCurrentWeatherCategory();
+  }
+
+  playTimeVoice = !playTimeVoice;
+
+// 画面操作で放置タイマーをリセット
+["click", "touchstart", "keydown"].forEach(event => {
+  document.addEventListener(event, resetIdleTimer);
+});
+
+// 最初のタイマーを開始
+resetIdleTimer();
+
+// 放置ボイスの再生終了を検知
+voicePlayer.addEventListener("ended", () => {
+  isIdleVoicePlaying = false;
+});
+
+  // ボイスを再生
+  voicePlayer.src =
+    "materials/voices/" +
+    selectedCharacter.name +
+    "/" +
+    category +
+    "/" +
+    selectedCharacterId +
+    " (1).wav";
+
+  voicePlayer.play();
+
+  // テキストを読み込んで表示
+  const response = await fetch(
+    "materials/texts/" +
+    selectedCharacter.name +
+    ".json"
+  );
+
+  const textData = await response.json();
+
+  textWindow.textContent = textData[category][0];
+  textWindow.classList.add("show");
+});
+
+// フィールドデータ
+const fieldData = [
+  {
+    id: "F11",
+    name: "桜庭の世界",
+    detail: "昼",
+    photo: "F11.png",
+    badge: "F11.png"
+  },
+  {
+    id: "F11x",
+    name: "桜庭の世界",
+    detail: "夜",
+    photo: "F11x.png",
+    badge: "F11x.png"
+  },
+  {
+    id: "F07",
+    name: "べハイムの世界",
+    detail: "正",
+    photo: "F07.png",
+    badge: "F07.png"
+  },
+  {
+    id: "F07x",
+    name: "べハイムの世界",
+    detail: "逆",
+    photo: "F07x.png",
+    badge: "F07x.png"
+  },
+  {
+    id: "F10",
+    name: "セルゲイのスイーツの世界",
+    detail: "蜜",
+    photo: "F10.png",
+    badge: "F10.png"
+  },
+  {
+    id: "F20",
+    name: "鴛鴦鍋",
+    detail: "",
+    photo: "F20.png",
+    badge: "F20.png"
+  },
+  {
+    id: "F25",
+    name: "スノードーム",
+    detail: "",
+    photo: "F25.png",
+    badge: "F25.png"
+  },
+  {
+    id: "M03",
+    name: "星願学園",
+    detail: "",
+    photo: "M03.png",
+    badge: "M03.png"
+  }
+];
+
+// 今日のフィールドを抽選（日本時間・午前1時区切り）
+const fieldNow = new Date();
+const fieldJstDate = new Date(fieldNow.getTime() + 9 * 60 * 60 * 1000);
+fieldJstDate.setUTCHours(fieldJstDate.getUTCHours() - 1);
+
+const fieldDateKey = fieldJstDate.toISOString().slice(0, 10);
+
+// 保存済みの結果を取得
+let savedField = localStorage.getItem("dailyField");
+
+if (savedField) {
+  savedField = JSON.parse(savedField);
+}
+
+// 日付が変わっていたら新しく抽選
+if (!savedField || savedField.date !== fieldDateKey) {
+  const selectedField = fieldData[
+    Math.floor(Math.random() * fieldData.length)
+  ];
+
+  savedField = {
+    date: fieldDateKey,
+    id: selectedField.id
+  };
+
+  localStorage.setItem("dailyField", JSON.stringify(savedField));
+}
+
+// 保存されたフィールドを復元
+const selectedField = fieldData.find(
+  field => field.id === savedField.id
+);
+
+// おすすめ拾得物データ
+const fieldItemData = [
+  { id: "documents", name: "書類", icon: "documents.png" },
+  { id: "tapes", name: "テープ", icon: "tapes.png" },
+  { id: "books", name: "書籍", icon: "books.png" },
+  { id: "collections", name: "コレクション", icon: "collections.png" },
+  { id: "materials", name: "資料", icon: "materials.png" }
+];
+
+// 保存済みの拾得物を取得
+let savedFieldItem = localStorage.getItem("dailyFieldItem");
+
+if (savedFieldItem) {
+  savedFieldItem = JSON.parse(savedFieldItem);
+}
+
+// フィールド情報を画面に反映
+document.getElementById("fieldId").textContent = selectedField.id;
+document.getElementById("fieldName").textContent = selectedField.name;
+document.getElementById("fieldDetail").textContent = selectedField.detail;
+
+// フィールド画像を反映
+document.getElementById("fieldPhoto").src =
+  `materials/ui/fields/photos/${selectedField.photo}`;
+
+document.getElementById("fieldPhoto").alt =
+  selectedField.name + (selectedField.detail ? "・" + selectedField.detail : "");
+
+// フィールドバッジを反映
+document.getElementById("fieldBadge").src =
+  `materials/ui/fields/badges/${selectedField.badge}`;
+
+// 日付が変わっていたら新しく抽選
+if (!savedFieldItem || savedFieldItem.date !== fieldDateKey) {
+  const selectedItem = fieldItemData[
+    Math.floor(Math.random() * fieldItemData.length)
+  ];
+
+  savedFieldItem = {
+    date: fieldDateKey,
+    id: selectedItem.id
+  };
+
+  localStorage.setItem("dailyFieldItem", JSON.stringify(savedFieldItem));
+}
+
+// 保存された拾得物を復元
+const selectedFieldItem = fieldItemData.find(
+  item => item.id === savedFieldItem.id
+);
+
+// おすすめ拾得物を画面に反映
+document.getElementById("fieldItemName").textContent =
+  selectedFieldItem.name;
+
+document.getElementById("fieldItemIcon").src =
+  `materials/ui/fields/icons/${selectedFieldItem.icon}`;
+
+// BGMプレイヤー
+const bgmPlayer = document.getElementById("bgmPlayer");
+bgmPlayer.volume = 0.5;
+const bgmCover = document.getElementById("bgmCover");
+const bgmSeek = document.getElementById("bgmSeek");
+const bgmToggle = document.getElementById("bgmToggle");
+const bgmPrev = document.getElementById("bgmPrev");
+const bgmNext = document.getElementById("bgmNext");
+const bgmFileInput = document.getElementById("bgmFileInput");
+
+// CDジャケットを押すと音源選択画面を開く
+bgmCover.addEventListener("click", () => {
+  bgmFileInput.click();
+});
+
+// BGM一覧
+const bgmList = [
+  "materials/bgm/bgm01.wav",
+  "materials/bgm/bgm02.wav"
+];
+
+let currentBgmIndex = Math.floor(Math.random() * bgmList.length);
+
+// 最初の曲を読み込む
+bgmPlayer.src = bgmList[currentBgmIndex];
+
+// 再生・一時停止
+bgmToggle.addEventListener("click", () => {
+  if (bgmPlayer.paused) {
+    bgmPlayer.play();
+    bgmToggle.textContent = "Ⅱ";
+  } else {
+    bgmPlayer.pause();
+    bgmToggle.textContent = "▶";
+  }
+});
+
+// 曲を切り替える
+function changeBgm(direction) {
+  currentBgmIndex =
+    (currentBgmIndex + direction + bgmList.length) % bgmList.length;
+
+  bgmPlayer.src = bgmList[currentBgmIndex];
+  bgmPlayer.play();
+
+  bgmToggle.textContent = "Ⅱ";
+}
+
+// 次の曲
+bgmNext.addEventListener("click", () => {
+  changeBgm(1);
+});
+
+// 曲が終わったら次の曲へ
+bgmPlayer.addEventListener("ended", () => {
+  changeBgm(1);
+});
+
+// 再生位置に合わせてシークバーを更新
+bgmPlayer.addEventListener("timeupdate", () => {
+  if (bgmPlayer.duration) {
+    bgmSeek.value =
+      (bgmPlayer.currentTime / bgmPlayer.duration) * 100;
+  }
+});
+
+// 選択した音源を再生
+bgmFileInput.addEventListener("change", () => {
+  const file = bgmFileInput.files[0];
+
+  if (file) {
+    bgmPlayer.src = URL.createObjectURL(file);
+    bgmPlayer.play();
+    bgmToggle.textContent = "Ⅱ";
+  }
+});
+
+</script>
+
+</body>
+</html>
