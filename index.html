@@ -247,14 +247,19 @@ body {
 
 #characterImage {
   position: absolute;
+  z-index: 1;
   width: 400%;
   height: 400%;
   max-width: none;
   object-fit: contain;
-  position:relative;z-index:1;
   top: 75%;
   left: 50%;
   transform: translate(-50%, -50%);
+  @media screen and (max-width: 600px) {
+  #characterImage {
+    top: 100%;
+  }
+}
 }
 
 /* キャラクターカードのインデックス */
