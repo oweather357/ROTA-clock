@@ -284,6 +284,12 @@ body {
   align-items: center;
   color: #ffffff;
   font-size: 25px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  cursor: pointer;
+  border: none;
+  outline: none;
 }
 
 /* カード内の四角い枠 */
@@ -962,6 +968,8 @@ background:
     <p>・時計をタップすると時間の調節パネルが出てきます。もう一度タップすると消えます。</p>
 
     <p>・立ち絵をタップすると2種類のボイスが再生されます。</p>
+
+    <p>・青いインデックスをタップすると画面が更新されます。</p>
     
     <p>・蓄音機をタップすると音声ファイルを読み込んで好きなBGMを流すことができます。</p>
 
@@ -985,8 +993,12 @@ background:
 <!-- キャラクター -->
 
 <div class="character-card-wrapper">
-  <div class="character-index">✦</div>
+  <button class="character-index" id="reloadButton" aria-label="ページを更新">
+  ✦
+</button>
   <div class="character-card" id="character">
+
+</button>
 
   <img id="characterImage" src="" alt="キャラクター立ち絵">
 
@@ -1187,8 +1199,14 @@ function saveGameClock() {
 // 1分ごとに自動保存
 setInterval(saveGameClock, 60000);
 
-// ページを閉じる直前にも保存
+// ページを閉じる・バックグラウンドに移るときに保存
 window.addEventListener("beforeunload", saveGameClock);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    saveGameClock();
+  }
+});
 
 // 画面を定期的に更新
 updateGameClock();
@@ -1223,6 +1241,10 @@ document.getElementById("minuteUp").addEventListener("click", () => {
 // 10分戻す
 document.getElementById("minuteDown").addEventListener("click", () => {
   adjustGameTime(-10);
+});
+
+document.getElementById("reloadButton").addEventListener("click", () => {
+  location.reload();
 });
 
 // キャラクター一覧
