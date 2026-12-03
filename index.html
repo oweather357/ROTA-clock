@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ROTA clock</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon.png">
 
 <style>
 * {
@@ -947,6 +948,21 @@ background:
     );
 }
 
+/* 非公式コンテンツ表記 */
+.unofficial-notice {
+  margin: 40px 15px 20px;
+  padding: 12px;
+  border-top: 1px solid #c9bdab;
+  color: #928875;
+  font-size: 10px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.unofficial-notice p {
+  margin: 3px 0;
+}
+
 </style>
 </head>
 
@@ -996,10 +1012,12 @@ background:
 
     <p>・立ち絵をタップすると2種類のボイスが再生されます。</p>
 
-    <p>・青いインデックスをタップすると画面が更新されます。</p>
+    <p>・青いインデックスをタップすると画面が更新されます。更新するとキャラクターが変わります。</p>
     
-    <p>・蓄音機をタップすると音声ファイルを読み込んで好きなBGMを流すことができます。</p>
+    <p>・蓄音機をタップするとファイルを読み込んで好きなBGMを流すことができます。</p>
 
+    <p>・天気は12時間ごとに更新されます。</p>
+    
     <p>・占いコンテンツは毎日午前1時に更新されます。</p>
 
     <h3>表示設定</h3>
@@ -1013,6 +1031,19 @@ background:
       再生バー
       <button id="toggleBgmControls">表示中</button>
     </p>
+
+    <details class="help-notice">
+  <summary>当アプリについて</summary>
+  <p>
+    本アプリは個人制作の非公式ファンコンテンツです。
+    原作および関連企業・団体とは一切関係なく、
+    公式の承認・監修を受けたものではありません。
+  </p>
+  <p>
+    使用しているキャラクター・画像・音声・名称・ロゴ等の権利は、
+    それぞれの正当な権利者に帰属します。
+  </p>
+</details>
 
   </div>
 </div>
