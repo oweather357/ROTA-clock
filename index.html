@@ -833,21 +833,26 @@ background:
 #bgmSeek {
   display: block;
   width: 100%;
-  height: 20px;
-  margin: 0;
+  height: 4px;
+  margin: 8px 0;
   cursor: default;
   pointer-events: none;
-  accent-color: #9b8b70;
   -webkit-appearance: none;
   appearance: none;
-  background: transparent;
+  background: linear-gradient(
+    to right,
+    #9b8b70 0%,
+    #9b8b70 0%,
+    #ded8cc 0%,
+    #ded8cc 100%
+  );
+  border-radius: 2px;
 }
 
 /* Chrome・Safari */
 #bgmSeek::-webkit-slider-runnable-track {
   height: 4px;
-  background: #9b8b70;
-  border-radius: 2px;
+  background: transparent;
 }
 
 #bgmSeek::-webkit-slider-thumb {
@@ -860,8 +865,7 @@ background:
 /* Firefox */
 #bgmSeek::-moz-range-track {
   height: 4px;
-  background: #9b8b70;
-  border-radius: 2px;
+  background: transparent;
 }
 
 #bgmSeek::-moz-range-thumb {
@@ -1903,8 +1907,20 @@ bgmPlayer.addEventListener("ended", () => {
 // 再生位置に合わせてシークバーを更新
 bgmPlayer.addEventListener("timeupdate", () => {
   if (bgmPlayer.duration) {
-    bgmSeek.value =
+    const progress =
       (bgmPlayer.currentTime / bgmPlayer.duration) * 100;
+
+    bgmSeek.value = progress;
+
+    bgmSeek.style.background = `
+      linear-gradient(
+        to right,
+        #9b8b70 0%,
+        #9b8b70 ${progress}%,
+        #ded8cc ${progress}%,
+        #ded8cc 100%
+      )
+    `;
   }
 });
 
